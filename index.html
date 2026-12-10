@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PNP Manual Update Tracker</title>
+<meta name="claude:search" content="A working tracker for realigning a policies and procedures manual to EduTrust GD4. Staff edit sections, log gaps, check criterion coverage and see the internal assessment session schedule. Laid out like a controlled document register with tabs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm compliance workbench, factual and quick to scan
+   IDEA: the controlled document register a QA office keeps, with a mustard rule under each title
+   PICTURE: the working register and editor are the picture; progress bars in brand colours
+   COLOUR and TYPE: At-Sunrice Mustard #FFC70E, Olive #4E6100 on white; Open Sans per brand digital rule
+   LAYOUT: olive masthead, tab row, one working area up to 1240px; editor splits text and checklist */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15170f);--ink:light-dark(#1d1f16,#eceee4);--mut:light-dark(#62665a,#a6aa9c);--line:light-dark(#e3e4dc,#33372b);--card:light-dark(#fafaf6,#1d2016);--olive:light-dark(#4E6100,#a9c23a);--olivebg:light-dark(#4E6100,#2b3505);--mus:#FFC70E;--met:light-dark(#3d8f31,#6fcf5f);--part:light-dark(#b8860b,#ffc323);--not:light-dark(#d02a1d,#ff6b5e);--na:light-dark(#9aa0a6,#6b7076);--add:light-dark(#dff3d9,#24401e);--del:light-dark(#fbe0dd,#4a221e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Open Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.mast{background:var(--olivebg);color:#fff;border-bottom:6px solid var(--mus)}
+.mast .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;padding-block:20px 16px}
+.mast h1{font-size:clamp(22px,3vw,30px);font-weight:800}
+.mast p{margin:4px 0 0;opacity:.85;font-size:14px}
+.who{font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#ccc;display:inline-block;margin-right:5px}
+.dot.on{background:#7be06b}.dot.off{background:var(--mus)}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--mus)}
+.banner{background:light-dark(#fff6d6,#3a3210);border:1px solid var(--mus);border-radius:8px;padding:10px 14px;margin:14px 0;font-size:14px}
+</style>
+<header class="mast"><div class="wrap">
+<div><h1>PNP Manual Update Tracker</h1><p>Policy and Process Manual v1.0 (July 2024) realigned to EduTrust Guidance Document Version 4 (October 2026)</p></div>
+<div class="who"><span id="sync"><span class="dot"></span>Connecting</span><span id="me"></span></div>
+</div></header>
+<nav><div class="wrap" id="nav">
+<a href="#dashboard">Dashboard</a><a href="#sections">Sections</a><a href="#gaps">Gap register</a><a href="#coverage">GD4 coverage</a><a href="#log">Change log</a><a href="#ia">Internal assessment</a><a href="#exports">Exports</a><a href="#manual">Published manual</a>
+</div></nav>
+<style>
+main{padding-block:20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1}
+.kpi span{color:var(--mut);font-size:13px}
+.h2{font-size:20px;font-weight:800;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--mus);display:inline-block}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.bm{background:var(--met)}.bp{background:var(--part)}.bn{background:var(--not)}.bx{background:var(--na)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+tr.go{cursor:pointer}tr.go:hover td{background:light-dark(#fffbe8,#24260f)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid var(--line)}
+.p-ns{color:var(--mut)}.p-ir{background:light-dark(#e8eef9,#1c2740)}.p-dr{background:light-dark(#fff3c4,#3b3210)}.p-pa{background:light-dark(#ffe2c9,#40270f)}.p-ap{background:light-dark(#dcf1d6,#1f3b1a);color:var(--met)}.p-rt{background:var(--del)}
+.crit{font-size:11px;font-weight:700;color:var(--not);white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input[type=text],input[type=search],input[type=date],select,textarea{min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:15px}
+textarea{width:100%;resize:vertical}
+:focus-visible{outline:3px solid var(--mus);outline-offset:1px}
+.btn{min-height:40px;padding:8px 14px;border-radius:7px;border:1px solid var(--olive);background:var(--bg);color:var(--olive);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--olive);color:light-dark(#fff,#15170f)}
+.btn.warn{border-color:var(--not);color:var(--not)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mut{color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:92vw}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<style>
+.rd{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.rd{grid-template-columns:minmax(0,1fr)}.toc{position:static!important;max-height:none!important}}
+.toc{position:sticky;top:58px;max-height:calc(100vh - 76px);overflow:auto;border-right:1px solid var(--line);padding-right:14px}
+.toc input{width:100%;margin-bottom:10px}
+.toc h4{margin:14px 0 4px;font-size:12px;color:var(--olive);font-weight:800}
+.toc a{display:block;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:13.5px;line-height:1.35}
+.toc a:hover{background:var(--card)}.toc a.on{background:var(--mus);color:#1d1f16;font-weight:700}
+.toc a small{display:block;color:var(--mut);font-size:11.5px}
+.doc{max-width:820px}
+.doc h2{font-size:clamp(24px,3.2vw,34px);padding-bottom:8px;border-bottom:3px solid var(--mus);margin-bottom:10px}
+.doc h3{font-size:17px;color:var(--olive);margin:22px 0 6px}
+.doc p{margin:0 0 8px;font-size:15.5px;line-height:1.65}
+.badge{display:inline-flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:18px}
+.badge b{color:var(--ink)}
+.note{border-left:4px solid var(--mus);background:light-dark(#fffbe8,#26240f);padding:8px 12px;border-radius:0 6px 6px 0;font-size:14px;margin:0 0 16px}
+.reader nav{display:none}
+.doc .sh{font-size:18px;color:var(--olive);margin:28px 0 12px;padding:6px 0 6px 12px;border-left:5px solid var(--mus);background:var(--card)}
+.doc h4{font-size:15px;margin:14px 0 6px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .code{align-self:start;justify-self:start;background:var(--mus);color:#1d1f16;font-weight:800;font-size:13px;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.it .ib>p:first-child{font-weight:600}
+.li{display:grid;grid-template-columns:2.2em minmax(0,1fr);margin-bottom:5px;font-size:15px;line-height:1.6}
+.li .mk{color:var(--olive);font-weight:700}
+.tb{margin:8px 0 14px;font-size:14px}.tb th{background:light-dark(#fff3c4,#3b3210);color:var(--ink)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+mark{background:var(--mus);color:#1d1f16}
+</style>
+<main class="wrap" id="view"><p class="mut">Loading the manual and GD4 requirements…</p></main>
+<style>
+.ed{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:7px 12px;cursor:pointer;font-weight:600;min-height:38px}
+.tabs button.on{background:var(--mus);border-color:var(--mus);color:#1d1f16}
+.txt{white-space:pre-wrap;font:13.5px/1.55 "Open Sans",Arial,sans-serif;max-height:70vh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea.txt{min-height:60vh;max-height:none}
+ins{background:var(--add);text-decoration:none}del{background:var(--del);color:var(--not)}
+.req{border-bottom:1px solid var(--line);padding:10px 0}
+.req p{margin:0 0 6px;font-size:13.5px}
+.req .row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px}
+.req select,.req input{min-height:36px;font-size:14px;padding:5px 8px}
+.flag{border-left:4px solid var(--mus);background:light-dark(#fffbe8,#26240f);padding:8px 12px;margin:6px 0;font-size:13.5px;border-radius:0 6px 6px 0}
+.ai{border-left:4px solid var(--olive);padding:8px 12px;margin:6px 0;font-size:13.5px;background:var(--card);border-radius:0 6px 6px 0}
+.savebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:6px 0 12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
+.modal>div{background:var(--bg);border-radius:12px;padding:18px;width:min(640px,100%);max-height:90vh;overflow:auto}
+</style>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden><div id="mbox"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAT=['Not started','In review','Drafted','Pending approval','Returned with comments','Approved'];
+const SCLS={'Not started':'p-ns','In review':'p-ir','Drafted':'p-dr','Pending approval':'p-pa','Returned with comments':'p-rt','Approved':'p-ap'};
+const RS=['Met','Partially met','Not met','Not applicable'];
+const REASONS=['EduTrust GD4 compliance gap','Regulatory or agency change (e.g. SWDA)','Process change','Clarity or wording','Outdated reference or form','Owner or approval authority change','Other'];
+const L={get(k,d){try{const v=localStorage.getItem('pnp:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pnp:'+k,JSON.stringify(v))}catch(e){}}};
+let ready=false,RO=false;
+let D=null,db=null,user=null,me=null,canW=true,sample=null,dl=null,live=false;
+const ST={secs:L.get('secs',{}),log:L.get('log',[]),vers:L.get('vers',{}),pub:L.get('pub',{}),gaps:L.get('gaps',{})};
+const names={};
+const now=()=>new Date();
+const fmtD=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}):'';
+const fmtT=t=>t?fmtD(t)+', '+new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)};
+const hid=s=>'s-'+s.replace(/\./g,'-');
+const sec=s=>ST.secs[s]||{};
+const title=s=>s==='0.0'?'Overview and Control Policy':(D.items.find(i=>i.id===s)||{}).title||s;
+const itemsOf=s=>D.items.filter(i=>i.sec===s);
+const reqsOf=s=>itemsOf(s).flatMap(i=>i.reqs.map((r,n)=>({k:i.id+'#'+(n+1),i:i.id,n:n+1,t:r})));
+const verLbl=s=>{const x=sec(s);return x.status==='Approved'?(x.pubv||2)+'.0':'1.'+(x.ver||0)};
+const who=(id,pb)=>names[id]||pb||(id==='local'?'This browser':'Someone');
+const isCrit=id=>D.critical.some(c=>id===c||id.startsWith(c+'.'));
+const SIDS=()=>['0.0',...Object.keys(D.secs).filter(k=>k!=='0.0')];
+
+/* ---------- storage ---------- */
+async function putSec(s,obj){ST.secs[s]=obj;if(db){await db.doc('secs/'+s).set(obj)}else L.set('secs',ST.secs)}
+async function addLog(e){e.at=Date.now();e.by=me;const id=e.at+'-'+Math.random().toString(36).slice(2,7);if(db){await db.collection('log').doc(id).set(e)}else{ST.log.unshift({id,...e});L.set('log',ST.log)}}
+async function addVer(s,n,o){const id=s+'_v'+n;if(db){await db.doc('vers/'+id).set({sid:s,n,...o})}else{(ST.vers[s]=ST.vers[s]||[]).push({n,...o});L.set('vers',ST.vers)}}
+async function getVers(s){if(db){const q=await db.collection('vers').where('sid','==',s).get();return q.docs.map(d=>d.data()).sort((a,b)=>a.n-b.n)}return ST.vers[s]||[]}
+async function resolveNames(){if(!user||!user.profiles)return;const ids=[...new Set(ST.log.map(l=>l.by).concat(Object.values(ST.secs).map(x=>x.by)).filter(Boolean))].filter(i=>i!=='local'&&!names[i]);if(!ids.length)return;try{const ps=await user.profiles(ids);for(const i of ids)if(ps[i]&&ps[i].name)names[i]=ps[i].name;render()}catch(e){}}
+
+/* ---------- metrics ---------- */
+function reqStats(list){const c={Met:0,'Partially met':0,'Not met':0,'Not applicable':0,blank:0};for(const r of list){const s=(sec(r.sec||r.i&&D.items.find(i=>i.id===r.i).sec).checks||{})[r.k];c[s&&s.s?s.s:'blank']++}return c}
+function allReqs(){return D.items.flatMap(i=>i.reqs.map((t,n)=>({k:i.id+'#'+(n+1),i:i.id,sec:i.sec,t})))}
+function bar(c){const tot=Object.values(c).reduce((a,b)=>a+b,0)||1,p=v=>(v/tot*100).toFixed(1)+'%';return `<div class="bar" role="img" aria-label="${c.Met} met, ${c['Partially met']} partially met, ${c['Not met']} not met, ${c.blank} not assessed"><i class="bm" style="width:${p(c.Met)}"></i><i class="bp" style="width:${p(c['Partially met'])}"></i><i class="bn" style="width:${p(c['Not met'])}"></i><i class="bx" style="width:${p(c['Not applicable'])}"></i></div>`}
+const legend=`<div class="leg"><span><i class="bm"></i>Met</span><span><i class="bp"></i>Partially met</span><span><i class="bn"></i>Not met</span><span><i class="bx"></i>Not applicable</span><span><i style="background:var(--line)"></i>Not assessed</span></div>`;
+
+/* ---------- views ---------- */
+function vDash(){
+ const ids=SIDS(),ap=ids.filter(s=>sec(s).status==='Approved').length,started=ids.filter(s=>(sec(s).status||'Not started')!=='Not started').length;
+ const c=reqStats(allReqs()),assessed=Object.values(c).reduce((a,b)=>a+b,0)-c.blank,flags=Object.values(D.flags).flat().length;
+ const crit=D.items.filter(i=>isCrit(i.id));
+ const rows=D.crit.map(k=>{const its=D.items.filter(i=>i.id.startsWith(k.n+'.'));const cc=reqStats(its.flatMap(i=>i.reqs.map((t,n)=>({k:i.id+'#'+(n+1),i:i.id,sec:i.sec}))));return `<tr><td><b>C${k.n}</b> ${esc(k.t)}<div class="mut">${k.pts} points</div></td><td style="width:45%">${bar(cc)}<div class="mut">${cc.Met} of ${Object.values(cc).reduce((a,b)=>a+b,0)-cc['Not applicable']} requirements met</div></td></tr>`}).join('');
+ return `${live?'':banner()}
+ <div class="grid k4">
+ <div class="card kpi"><b>${ap}<small style="font-size:18px"> / ${ids.length}</small></b><span>sections approved</span></div>
+ <div class="card kpi"><b>${started}</b><span>sections in progress or done</span></div>
+ <div class="card kpi"><b>${assessed}<small style="font-size:18px"> / ${allReqs().length}</small></b><span>GD4 requirements assessed</span></div>
+ <div class="card kpi"><b style="color:var(--not)">${c['Not met']+c['Partially met']}</b><span>open gaps (not met or partial)</span></div>
+ </div>
+ <h2 class="h2">Requirement status by criterion</h2>
+ <div class="card scroll"><table><tbody>${rows}</tbody></table>${legend}</div>
+ <h2 class="h2">Critical areas (Band 3 minimum)</h2>
+ <p class="mut" style="margin-top:0">GD4 requires an average of at least Band 3 in sub-criteria 4.2, 4.6 and all of Criterion 5.</p>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Item</th><th>Section status</th><th>Requirements</th></tr></thead><tbody>${crit.map(i=>{const cc=reqStats(i.reqs.map((t,n)=>({k:i.id+'#'+(n+1),sec:i.sec})));return `<tr class="go" data-go="${hid(i.sec)}"><td>${esc(i.id)} ${esc(i.title)}</td><td>${pill(sec(i.sec).status)}</td><td style="min-width:140px">${bar(cc)}</td></tr>`}).join('')}</tbody></table></div>
+ <h2 class="h2">Recent activity</h2>
+ <div class="card">${ST.log.length?logTable(ST.log.slice(0,8)):'<p class="mut">No changes logged yet. Open a section to start.</p>'}</div>
+ <p class="mut">${flags} starter flags were raised from a first comparison of the July 2024 manual against GD4 (October 2026). They are prompts to check, not findings.</p>`}
+const pill=s=>`<span class="pill ${SCLS[s||'Not started']}">${esc(s||'Not started')}</span>`;
+const banner=()=>`<div class="banner"><b>Saving in this browser only.</b> The shared store is not available in this view, so edits here stay on this device. Export a JSON backup after each session.</div>`;
+
+function vSections(){
+ const f=L.get('sf',{c:'',s:'',q:''});
+ const ids=SIDS().filter(s=>(!f.c||s.startsWith(f.c+'.'))&&(!f.s||(sec(s).status||'Not started')===f.s)&&(!f.q||(s+' '+title(s)+' '+(sec(s).owner||D.secs[s].owner)).toLowerCase().includes(f.q.toLowerCase())));
+ return `<div class="tools"><input type="search" id="fq" placeholder="Search sections" value="${esc(f.q)}" aria-label="Search">
+ <select id="fc" aria-label="Criterion"><option value="">All criteria</option><option value="0" ${f.c==='0'?'selected':''}>Front matter</option>${D.crit.map(c=>`<option value="${c.n}" ${f.c==String(c.n)?'selected':''}>C${c.n} ${esc(c.t)}</option>`).join('')}</select>
+ <select id="fs" aria-label="Status"><option value="">All statuses</option>${STAT.map(s=>`<option ${f.s===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Section</th><th>Process owner</th><th>Status</th><th>Version</th><th>GD4 requirements</th><th>Flags</th><th>Last update</th></tr></thead><tbody>
+ ${ids.map(s=>{const x=sec(s),r=reqsOf(s),cc=reqStats(r.map(q=>({...q,sec:s})));return `<tr class="go" data-go="${hid(s)}"><td><b>${s==='0.0'?'Front':'C'+esc(s)}</b> ${esc(title(s))}${itemsOf(s).some(i=>isCrit(i.id))?' <span class="crit">Critical</span>':''}</td><td>${esc(x.owner||D.secs[s].owner)}</td><td>${pill(x.status)}</td><td>v${verLbl(s)}</td><td style="min-width:120px">${r.length?bar(cc)+`<span class="mut">${cc.Met}/${r.length} met</span>`:'<span class="mut">n/a</span>'}</td><td>${(D.flags[s]||[]).length||''}</td><td class="mut">${x.upd?fmtT(x.upd)+'<br>'+esc(who(x.by,x.pb)):''}</td></tr>`}).join('')||'<tr><td colspan="7" class="mut">No sections match these filters.</td></tr>'}
+ </tbody></table></div>`}
+
+function logTable(rows){return `<div class="scroll"><table class="stack"><thead><tr><th>Date and time</th><th>Section</th><th>Version</th><th>Action</th><th>By</th><th>Reason</th><th>Summary</th></tr></thead><tbody>${rows.map(l=>`<tr><td style="white-space:nowrap">${fmtT(l.at)}</td><td><a href="#${hid(l.sid)}">${esc(l.sid)}</a></td><td>${esc(l.ver||'')}</td><td>${esc(l.action)}</td><td>${esc(who(l.by,l.pb))}${l.dept?'<div class="mut">'+esc(l.dept)+'</div>':''}</td><td>${esc(l.reason||'')}</td><td>${esc(l.summary||'')}</td></tr>`).join('')}</tbody></table></div>`}
+function filtLog(){const f=L.get('lf',{s:'',p:'',a:'',from:'',to:''});return ST.log.filter(l=>(!f.s||l.sid===f.s)&&(!f.a||l.action===f.a)&&(!f.p||who(l.by,l.pb).toLowerCase().includes(f.p.toLowerCase()))&&(!f.from||l.at>=new Date(f.from+'T00:00').getTime())&&(!f.to||l.at<=new Date(f.to+'T23:59:59').getTime()))}
+function vLog(){const f=L.get('lf',{s:'',p:'',a:'',from:'',to:''}),acts=[...new Set(ST.log.map(l=>l.action))];const rows=filtLog();
+ return `<p class="mut" style="margin-top:0">Every save, review step and approval is recorded here with date, time and the signed-in person. Entries are never edited; a correction is a new entry.</p>
+ <div class="tools"><select id="ls" aria-label="Section"><option value="">All sections</option>${SIDS().map(s=>`<option ${f.s===s?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="la" aria-label="Action"><option value="">All actions</option>${acts.map(a=>`<option ${f.a===a?'selected':''}>${esc(a)}</option>`).join('')}</select>
+ <input type="search" id="lp" placeholder="Person" value="${esc(f.p)}" aria-label="Person">
+ <label class="mut">From <input type="date" id="lfrom" value="${esc(f.from)}"></label><label class="mut">To <input type="date" id="lto" value="${esc(f.to)}"></label>
+ <button class="btn" data-x="logx">Export to Excel</button></div>
+ ${rows.length?logTable(rows):'<p class="mut">No entries match.</p>'}`}
+
+function vIA(){const A=D.ia;if(!A)return '<p>No schedule data.</p>';
+ const it=i=>{const t=(D.items.find(x=>x.id===i)||{}).title||'';return D.secs[i]?`<a href="#s-${i.replace(/\./g,'-')}">${esc(i)}</a> ${esc(t)}`:`${esc(i)} ${esc(t)}`};
+ const ses=s=>`<span style="white-space:nowrap">${esc(s[0])}</span><br><span class="mut" style="white-space:nowrap">${esc(s[1])}</span>`;
+ return `<p class="mut" style="margin-top:0">${esc(A.ver)} Master copy: <a href="${esc(A.sheet)}">internal assessment schedule sheet</a>. Weekdays from 11 Jan to 3 Feb 2027, one session a day, listed in running order.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Order</th><th>Group</th><th>GD4 items</th><th>HODs / process owners</th><th>Chief facilitator</th><th>Secretary</th><th>Session 1</th><th>Session 2</th><th>Why this slot</th></tr></thead><tbody>${A.groups.map((g,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap"><b>Group ${esc(g.g)}</b></td><td>${g.items.map(it).join('<br>')}</td><td>${esc(g.hod)}</td><td>${esc(g.cf)}</td><td>${esc(g.sec)}</td><td>${ses(g.s1)}</td><td>${ses(g.s2)}</td><td>${esc(g.why)}</td></tr>`).join('')}</tbody></table></div>
+ <h2 class="h2">Notes</h2><div class="scroll"><table><tbody>${A.notes.map(n=>`<tr><th style="width:9em">${esc(n[0])}</th><td>${esc(n[1])}</td></tr>`).join('')}</tbody></table></div>`}
+function vCov(){return `<p class="mut" style="margin-top:0">All 35 GD4 items (7 criteria, 24 sub-criteria) against the manual section that addresses each. Items 7.2.1 to 7.2.4 have no section of their own and are mapped to C7.1.1.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>GD4 item</th><th>Manual section</th><th>Section status</th><th>Requirements</th><th>Gaps</th></tr></thead><tbody>
+ ${D.items.map(i=>{const cc=reqStats(i.reqs.map((t,n)=>({k:i.id+'#'+(n+1),sec:i.sec})));const g=cc['Not met']+cc['Partially met'];return `<tr class="go" data-go="${hid(i.sec)}"><td><b>${esc(i.id)}</b> ${esc(i.title)}${isCrit(i.id)?' <span class="crit">Band 3 min</span>':''}</td><td>C${esc(i.sec)}${i.sec!==i.id?' <span class="mut">(mapped)</span>':''}</td><td>${pill(sec(i.sec).status)}</td><td style="min-width:130px">${bar(cc)}</td><td style="color:${g?'var(--not)':'inherit'};font-weight:700">${g||(cc.blank?'<span class="mut">'+cc.blank+' unassessed</span>':'')}</td></tr>`}).join('')}
+ </tbody></table></div>${legend}`}
+
+function vExports(){return `${live?'':banner()}<div class="grid k4">
+ ${[['logx','Change log','Every logged action with date, time, person, reason and summary (.xlsx).'],['covx','GD4 checklist and evidence','Each requirement with status, evidence reference and linked section (.xlsx).'],['revx','Revision history table','Version, date, description, prepared by and approved by per section, ready for each section\'s Change History (.xlsx).'],['manx','Revised manual text','All sections with the latest revised text, for pasting into the master document (.txt).'],['bakx','Full backup','Everything in the tracker as JSON. Keep a copy after each working session.']].map(([k,t,d])=>`<div class="card"><h3 style="font-size:17px">${t}</h3><p class="mut">${d}</p><button class="btn pri" data-x="${k}">Download</button></div>`).join('')}
+ <div class="card" style="grid-column:1/-1"><h3 style="font-size:17px">Manual document (Word or PDF)</h3><p class="mut">Builds a formatted document from the latest revised text, with a cover page, document control table and each section's change history. Sections not yet approved are marked as drafts.</p>
+ <div class="tools" style="margin:0"><select id="dscope" aria-label="What to include"><option value="all">Whole manual</option>${D.crit.map(c=>`<option value="c${c.n}">Criterion ${c.n}: ${esc(c.t)}</option>`).join('')}${SIDS().map(s=>`<option value="${s}">${s==='0.0'?'Front matter':'C'+s} ${esc(title(s))}</option>`).join('')}</select>
+ <button class="btn pri" data-doc="docx">Download Word (.docx)</button><button class="btn pri" data-doc="pdf">Download PDF</button><span class="mut" id="dmsg"></span></div></div>
+ <div class="card"><h3 style="font-size:17px">Restore from backup</h3><p class="mut">Loads a JSON backup. Existing sections with the same number are replaced; log entries are added.</p><input type="file" id="imp" accept="application/json,.json" ${canW?'':'disabled'}></div>
+ </div>`}
+
+/* ---------- editor ---------- */
+let E=null;
+function draftOf(s){const x=sec(s);const d=L.get('draft:'+s,null);return {text:d?.text??x.revised??D.secs[s].text,checks:d?.checks??JSON.parse(JSON.stringify(x.checks||{})),tab:E&&E.s===s?E.tab:'rev'}}
+function dirty(){if(!E)return false;const x=sec(E.s);return E.text!==(x.revised??D.secs[E.s].text)||JSON.stringify(E.checks)!==JSON.stringify(x.checks||{})}
+function vEdit(s){
+ if(!E||E.s!==s)E={s,...draftOf(s)};
+ const x=sec(s),o=D.secs[s],rq=reqsOf(s),fl=D.flags[s]||[],ai=x.ai;
+ const pb=L.get('pb',''),dept=L.get('dept','');
+ return `<p class="mut" style="margin:0"><a href="#sections">Sections</a> / C${esc(s)}</p>
+ <h2 style="font-size:clamp(22px,3vw,30px);margin-top:4px">${s==='0.0'?'':'C'+esc(s)+' '}${esc(title(s))}</h2>
+ <div class="meta"><span>${pill(x.status)}</span><span>Version v${verLbl(s)}</span><span>Process owner: <input type="text" id="own" value="${esc(x.owner||o.owner)}" style="min-height:30px;padding:2px 8px;font-size:13px" ${canW?'':'disabled'}></span><span>Approval authority: ${esc(o.auth)}</span>${x.upd?`<span>Last saved ${fmtT(x.upd)} by ${esc(who(x.by,x.pb))}</span>`:''}</div>
+ ${fl.map(f=>`<div class="flag"><b>Starter flag:</b> ${esc(f)}</div>`).join('')}
+ ${x.rc?`<div class="flag" style="border-color:var(--not)"><b>Reviewer comments:</b> ${esc(x.rc)}</div>`:''}
+ <div class="ed"><div>
+  <div class="tabs" role="tablist">${[['rev','Revised (editable)'],['orig','Original v1.0'],['diff','Show changes'],['hist','Version history']].map(([k,t])=>`<button data-tab="${k}" class="${E.tab===k?'on':''}">${t}</button>`).join('')}</div>
+  <div id="pane">${pane()}</div>
+  <p class="mut" style="margin:6px 0 0">Formatting: <code>## Heading</code> · <code>[A1] item</code> · <code>- bullet</code> · <code>a)</code> or <code>i.</code> sub item, indent two spaces per level · <code>| table | row |</code>. Check the result in the Published manual tab after approval, or in Word or PDF.</p>
+  <div class="savebar">
+   <select id="rsn" aria-label="Reason for change"><option value="">Reason for change</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select>
+   <input type="text" id="sum" placeholder="Summary of change" aria-label="Summary of change">
+   <input type="text" id="pb" placeholder="Prepared by (name)" value="${esc(pb)}" aria-label="Prepared by">
+   <input type="text" id="dept" placeholder="Department" value="${esc(dept)}" aria-label="Department">
+  </div>
+  <div class="tools" style="margin-top:10px"><button class="btn pri" data-act="save" ${canW?'':'disabled'}>Save new version</button><button class="btn" data-act="discard">Discard draft</button><button class="btn" data-doc="docx" data-one="1">Section as Word</button><button class="btn" data-doc="pdf" data-one="1">Section as PDF</button><span class="mut" id="dst">${dirty()?'Unsaved changes in this browser':''}</span></div>
+  <div class="card" style="margin-top:8px"><b>Review and approval</b><textarea id="rcm" rows="2" placeholder="Reviewer or approver comments" style="margin-top:8px"></textarea>
+  <div class="tools" style="margin:8px 0 0"><button class="btn" data-act="submit" ${canW?'':'disabled'}>Submit for review</button><button class="btn warn" data-act="return" ${canW?'':'disabled'}>Return with comments</button><button class="btn pri" data-act="approve" ${canW?'':'disabled'}>Approve</button></div></div>
+ </div><div>
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>GD4 requirements</b>${sample?`<button class="btn" data-act="ai">Run AI gap check</button>`:''}</div>
+  ${itemsOf(s).length?'':'<p class="mut">This part of the manual is not mapped to a GD4 item. Use the starter flags and the log to track changes.</p>'}
+  ${itemsOf(s).map(i=>`<p style="margin:12px 0 0;font-weight:800">${esc(i.id)} ${esc(i.title)}${isCrit(i.id)?' <span class="crit">Band 3 min</span>':''}</p>`+i.reqs.map((t,n)=>{const k=i.id+'#'+(n+1),c=E.checks[k]||{};return `<div class="req"><p><b>${n+1}.</b> ${esc(t)}</p><div class="row"><select data-ck="${k}" aria-label="Status for requirement ${k}"><option value="">Not assessed</option>${RS.map(r=>`<option ${c.s===r?'selected':''}>${r}</option>`).join('')}</select><input type="text" data-ev="${k}" value="${esc(c.ev||'')}" placeholder="Evidence or record (form, register, SOP ref)"></div></div>`}).join('')).join('')}
+  </div>
+  <div id="aibox">${ai?aiView(ai):''}</div>
+ </div></div>`}
+function pane(){const s=E.s,o=D.secs[s].text;
+ if(E.tab==='rev')return `<textarea class="txt" id="rt" spellcheck="true" aria-label="Revised text" ${canW?'':'readonly'}>${esc(E.text)}</textarea>`;
+ if(E.tab==='orig')return `<div class="txt">${esc(o)}</div>`;
+ if(E.tab==='diff')return `<div class="txt">${diff(o,E.text)}</div><p class="mut">Green: added. Red with strikethrough: removed. Compared with the July 2024 original.</p>`;
+ return `<div id="hist" class="mut">Loading versions…</div>`}
+async function loadHist(){const v=await getVers(E.s);const el=$('#hist');if(!el)return;el.outerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Version</th><th>Saved</th><th>By</th><th>Reason</th><th>Summary</th><th></th></tr></thead><tbody><tr><td>1.0</td><td>07 July 2024</td><td>Original</td><td></td><td>New (Realignment to GD4)</td><td></td></tr>${v.map(r=>`<tr><td>1.${r.n}</td><td>${fmtT(r.at)}</td><td>${esc(who(r.by,r.pb))}</td><td>${esc(r.reason)}</td><td>${esc(r.summary)}</td><td><button class="btn" data-cmp="${r.n}">Compare with current</button></td></tr>`).join('')}</tbody></table></div><div id="cmp"></div>`;
+ document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{const r=v.find(x=>x.n==b.dataset.cmp);$('#cmp').innerHTML=`<p class="mut">Changes from v1.${r.n} to the current draft</p><div class="txt">${diff(r.text,E.text)}</div>`})}
+function aiView(a){return `<div class="card" style="margin-top:12px"><b>AI gap check</b><div class="mut">Run ${fmtT(a.at)} by ${esc(who(a.by))}. Treat as a second opinion; confirm before relying on it.</div>
+ ${(a.items||[]).map(r=>`<div class="ai"><b>${esc(r.ref)}: ${esc(r.status)}</b><div>${esc(r.finding)}</div>${r.fix?`<div class="mut" style="margin-top:4px"><b>Suggested:</b> ${esc(r.fix)}</div>`:''}</div>`).join('')}
+ ${(a.other||[]).length?`<p style="margin:10px 0 4px"><b>Other issues</b></p>`+a.other.map(o=>`<div class="ai">${esc(o)}</div>`).join(''):''}
+ <button class="btn" data-act="applyai" style="margin-top:8px" ${canW?'':'disabled'}>Apply these statuses to the checklist</button></div>`}
+
+/* word-aware diff: line LCS, then word LCS inside changed blocks */
+function lcs(a,b){const n=a.length,m=b.length;if(n*m>4e6)return null;const t=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)t[i][j]=a[i]===b[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);const out=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){out.push(['=',a[i]]);i++;j++}else if(t[i+1][j]>=t[i][j+1])out.push(['-',a[i++]]);else out.push(['+',b[j++]])}while(i<n)out.push(['-',a[i++]]);while(j<m)out.push(['+',b[j++]]);return out}
+function diff(a,b){if(a===b)return esc(a);const A=a.split('\n'),B=b.split('\n'),ops=lcs(A,B);if(!ops)return '<p>Text too long to compare in one pass.</p>';let h='',del=[],add=[];
+ const flush=()=>{if(del.length&&add.length){const w=lcs(del.join('\n').split(/(\s+)/),add.join('\n').split(/(\s+)/));if(w){h+=w.map(([o,t])=>o==='='?esc(t):o==='-'?`<del>${esc(t)}</del>`:`<ins>${esc(t)}</ins>`).join('')+'\n';del=[];add=[];return}}if(del.length)h+=`<del>${esc(del.join('\n'))}</del>\n`;if(add.length)h+=`<ins>${esc(add.join('\n'))}</ins>\n`;del=[];add=[]};
+ for(const [o,t] of ops){if(o==='=' ){flush();h+=esc(t)+'\n'}else if(o==='-')del.push(t);else add.push(t)}flush();return h}
+
+/* ---------- actions ---------- */
+async function act(a){const s=E.s,x={...sec(s)},v=k=>($('#'+k)||{}).value?.trim()||'';
+ const pb=v('pb'),dept=v('dept');L.set('pb',pb);L.set('dept',dept);
+ const base={sid:s,pb,dept};
+ try{
+ if(a==='save'){if(!dirty()&&v('own')===(x.owner||D.secs[s].owner))return toast('Nothing has changed since the last save.');if(!v('rsn')||!v('sum'))return toast('Add a reason and a summary of the change before saving.');if(!pb&&!names[me])return toast('Add your name under Prepared by.');
+  const n=(x.ver||0)+1,changed=Object.keys({...E.checks,...(x.checks||{})}).filter(k=>JSON.stringify(E.checks[k]||{})!==JSON.stringify((x.checks||{})[k]||{})).length;
+  const nx={...x,revised:E.text,checks:E.checks,ver:n,upd:Date.now(),by:me,pb,owner:v('own'),status:['Not started','Approved','Returned with comments'].includes(x.status||'Not started')?'Drafted':x.status};
+  await addVer(s,n,{text:E.text,at:Date.now(),by:me,pb,reason:v('rsn'),summary:v('sum')});await putSec(s,nx);
+  await addLog({...base,ver:'1.'+n,action:'Saved new version',reason:v('rsn'),summary:v('sum')+(changed?` (${changed} checklist item${changed>1?'s':''} updated)`:'')});
+  L.set('draft:'+s,null);toast('Saved as v1.'+n);E=null;render();return}
+ if(a==='discard'){L.set('draft:'+s,null);E=null;render();return}
+ if(['submit','return','approve'].includes(a)){if(dirty())return toast('Save the draft as a new version first.');const cm=v('rcm');if(a==='return'&&!cm)return toast('Add comments so the owner knows what to fix.');
+  const st={submit:'Pending approval',return:'Returned with comments',approve:'Approved'}[a];
+  const nx={...x,status:st,rc:a==='return'?cm:'',upd:Date.now(),by:me,pb};if(a==='approve'){nx.apAt=Date.now();nx.apBy=me;nx.apPb=pb;nx.pubv=(ST.pub[s]&&ST.pub[s].major?ST.pub[s].major+1:2)}
+  await putSec(s,nx);if(a==='approve')await publish(s,nx);await addLog({...base,ver:verLbl(s),action:{submit:'Submitted for review',return:'Returned with comments',approve:'Approved'}[a],summary:cm});toast(st);E=null;render();return}
+ if(a==='ai')return runAI();
+ if(a==='applyai'){for(const r of (x.ai&&x.ai.items)||[]){if(!RS.includes(r.status))continue;E.checks[r.ref]={...(E.checks[r.ref]||{}),s:r.status}}keepDraft();render();toast('Statuses applied to the draft. Review, then save.')}
+ }catch(e){toast(e&&e.code==='invalid_argument'?'You have view-only access, so changes cannot be saved.':'Could not save: '+(e&&e.message||'please try again'))}}
+async function runAI(){const s=E.s,rq=reqsOf(s);if(!rq.length)return toast('No GD4 requirements are mapped to this section.');const b=$('[data-act=ai]');b.disabled=true;b.textContent='Checking…';
+ const prompt=`You are an EduTrust assessor reviewing a Private Education Institution's Policy and Process Manual section against the EduTrust Guidance Document Version 4 (October 2026), issued by the Skills & Workforce Development Agency (SWDA). Judge only what the text documents (the Approach and Process), not implementation.
+GD4 requirements (ref: text):
+${rq.map(r=>r.k+': '+r.t).join('\n')}
+
+Manual section C${s} ${title(s)} (current draft):
+"""${E.text.slice(0,60000)}"""
+
+Return JSON only: {"items":[{"ref":"<ref exactly as given>","status":"Met"|"Partially met"|"Not met","finding":"<one or two sentences on what is present or missing>","fix":"<concrete wording or action to close the gap, empty if Met>"}],"other":["<other issues: outdated agency names such as CPE or SSG where SWDA now applies, missing owners, frequencies, timelines or records, internal inconsistencies>"]}
+Use UK English. Do not use dashes in sentences. Be specific and brief.`;
+ try{const r=await sample.json(prompt,{modelTier:'complex'});const ai={items:(r.items||[]).filter(i=>i&&i.ref),other:(r.other||[]).filter(Boolean).map(String),at:Date.now(),by:me};
+  await putSec(s,{...sec(s),ai});await addLog({sid:s,ver:verLbl(s),action:'AI gap check run',summary:`${ai.items.filter(i=>i.status!=='Met').length} of ${ai.items.length} requirements flagged`,pb:L.get('pb','')});render()}
+ catch(e){b.disabled=false;b.textContent='Run AI gap check';toast(e&&e.code==='not_granted'?'AI check was not allowed.':e&&e.code==='rate_limited'?'Too many checks; try again shortly.':'The AI check did not complete. Try again.')}}
+function keepDraft(){if(E)L.set('draft:'+E.s,{text:E.text,checks:E.checks});const d=$('#dst');if(d)d.textContent=dirty()?'Unsaved changes in this browser':''}
+
+/* ---------- exports ---------- */
+async function save(name,data,mime){if(dl){try{await dl.save({filename:name,data:new Blob([data],{type:mime})});return}catch(e){if(e&&e.code==='declined')return toast('Download cancelled.');if(e&&e.code==='rate_limited')return toast('A download prompt is already open.')}}
+ if(typeof data!=='string'){toast('Downloads are not available in this view.');return}
+ $('#mbox').innerHTML=`<h3>Copy the export</h3><p class="mut">Downloads are not available here. Copy this text into a file named ${esc(name)}.</p><textarea rows="12" id="cp">${esc(data)}</textarea><div class="tools" style="margin-top:8px"><button class="btn pri" id="cpb">Copy</button><button class="btn" id="cpc">Close</button></div>`;$('#modal').hidden=false;
+ $('#cpb').onclick=async()=>{try{await navigator.clipboard.writeText(data);toast('Copied')}catch(e){$('#cp').select()}};$('#cpc').onclick=()=>$('#modal').hidden=true}
+function xlsx(name,sheets){if(!window.XLSX){const csv=sheets[0][1].map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');return save(name.replace('.xlsx','.csv'),csv,'text/csv')}
+ const wb=XLSX.utils.book_new();for(const [n,rows] of sheets){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(60,Math.max(10,...rows.map(r=>String(r[i]??'').length)))}));XLSX.utils.book_append_sheet(wb,ws,n)}
+ const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});return save(name,out,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+const stamp=()=>{const d=now();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+async function exp(k){
+ if(k==='logx')return xlsx(`PNP_Change_Log_${stamp()}.xlsx`,[['Change log',[['Date','Time','Section','Section title','Version','Action','By','Department','Reason','Summary'],...filtLog().map(l=>[fmtD(l.at),new Date(l.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),l.sid,title(l.sid),l.ver,l.action,who(l.by,l.pb),l.dept,l.reason,l.summary])]]]);
+ if(k==='covx')return xlsx(`PNP_GD4_Checklist_${stamp()}.xlsx`,[['GD4 checklist',[['Criterion','GD4 item','Item title','Req no.','Requirement','Manual section','Section status','Requirement status','Evidence or record','Critical (Band 3 min)'],...D.items.flatMap(i=>i.reqs.map((t,n)=>{const c=(sec(i.sec).checks||{})[i.id+'#'+(n+1)]||{};return [i.id[0],i.id,i.title,n+1,t,'C'+i.sec,sec(i.sec).status||'Not started',c.s||'Not assessed',c.ev||'',isCrit(i.id)?'Yes':'']}))]]]);
+ if(k==='revx'){const rows=[['Section','Section title','Version','Description of change','Prepared by','Date','Approved by','Approval date','Approval authority']];for(const s of SIDS()){rows.push([s,title(s),'1.0','New (Realignment to GD4)','','07 July 2024','','',D.secs[s].auth]);for(const r of await getVers(s))rows.push([s,title(s),'1.'+r.n,r.reason+': '+r.summary,who(r.by,r.pb),fmtD(r.at),'','',D.secs[s].auth]);const x=sec(s);if(x.status==='Approved')rows.push([s,title(s),'2.0','Realignment to EduTrust GD4 (October 2026)',who(x.by,x.pb),fmtD(x.upd),who(x.apBy,x.apPb),fmtD(x.apAt),D.secs[s].auth])}return xlsx(`PNP_Revision_History_${stamp()}.xlsx`,[['Revision history',rows]])}
+ if(k==='manx'){const t=SIDS().map(s=>{const x=sec(s);return `==== ${s==='0.0'?'':'C'+s+' '}${title(s)} | v${verLbl(s)} | ${x.status||'Not started'} ====\n\n${x.revised??D.secs[s].text}`}).join('\n\n\n');return save(`PNP_Manual_Revised_${stamp()}.txt`,t,'text/plain')}
+ if(k==='bakx'){const all={app:'pnp-tracker',v:1,exported:Date.now(),secs:ST.secs,log:ST.log,vers:{}};for(const s of SIDS())all.vers[s]=await getVers(s);return save(`PNP_Tracker_Backup_${stamp()}.json`,JSON.stringify(all,null,1),'application/json')}}
+async function imp(file){try{const j=JSON.parse(await file.text());if(j.app!=='pnp-tracker')return toast('That file is not a tracker backup.');
+ for(const [s,v] of Object.entries(j.secs||{}))if(D.secs[s])await putSec(s,v);
+ for(const [s,arr] of Object.entries(j.vers||{}))for(const r of arr||[])await addVer(s,r.n,{text:r.text,at:r.at,by:r.by,pb:r.pb,reason:r.reason,summary:r.summary});
+ if(db){for(const l of j.log||[]){const {id,...rest}=l;await db.collection('log').doc(id||(l.at+'-imp')).set(rest)}}else{const ids=new Set(ST.log.map(l=>l.id));ST.log=[...ST.log,...(j.log||[]).filter(l=>!ids.has(l.id))].sort((a,b)=>b.at-a.at);L.set('log',ST.log)}
+ await addLog({sid:'0.0',action:'Backup restored',summary:file.name,pb:L.get('pb','')});toast('Backup restored');render()}catch(e){toast('Could not read that backup.')}}
+
+/* ---------- manual document (Word / PDF) ---------- */
+function loadLib(src,ok){if(ok())return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the document library'));document.head.appendChild(s)})}
+const HEADS=/^(Objective|General Policy|APPROACH|PROCESS|SYSTEM|REVIEW|CHANGE HISTORY)$/;
+function docLines(t){return t.split('\n').map(l=>{const lead=(l.match(/^ */)||[''])[0].length;return{ind:Math.min(lead,24),txt:l.trim().replace(/ {3,}/g,'    ')}})}
+const ENUMRX=/^(\(?[a-z]\)|\(?[ivx]{1,5}\)|[ivx]{1,5}\.|[a-z]\.|\d{1,2}\.(?!\d)|\d{1,2}\)|[IVX]{1,4}\.)\s+/;
+function parse(t){const out=[];let item=null,tbl=null,m;
+ if(/PPM Name/.test(t)||(!/^## /m.test(t)&&/^ {8,}\S/m.test(t)))return t.split('\n').map(l=>l.trim()).filter(s=>s&&s!=='CHANGE HISTORY').map(s=>HEADS.test(s)?{k:'h2',t:s}:{k:'p',t:s.replace(/ {3,}/g,'   ')});
+ for(const raw of t.split('\n')){const s=raw.trim(),lead=raw.length-raw.trimStart().length;const tgt=()=>item?item.kids:out;
+  if(!s){item=null;tbl=null;continue}
+  if(s.startsWith('## ')){item=null;tbl=null;out.push({k:'h2',t:s.slice(3).trim()});continue}
+  if(s.startsWith('### ')){tbl=null;tgt().push({k:'h3',t:s.slice(4).trim()});continue}
+  if(m=s.match(/^\[([^\]]{1,12})\]\s*(.*)$/)){tbl=null;item={k:'item',code:m[1],t:m[2],kids:[]};out.push(item);continue}
+  if(/^\|.*\|$/.test(s)){const c=s.slice(1,-1).split('|').map(x=>x.trim());if(!tbl){tbl={k:'table',rows:[]};tgt().push(tbl)}tbl.rows.push(c);continue}
+  tbl=null;
+  if(m=s.match(/^[-•]\s+(.*)$/)){tgt().push({k:'li',l:Math.floor(lead/2)+1,m:'•',t:m[1]});continue}
+  if(m=s.match(ENUMRX)){tgt().push({k:'li',l:Math.floor(lead/2)+1,m:m[1],t:s.slice(m[0].length)});continue}
+  tgt().push({k:'p',t:s})}
+ return out}
+function mdHtml(bl,q){return bl.map(b=>b.k==='h2'?`<h3 class="sh">${esc(b.t)}</h3>`:b.k==='h3'?`<h4>${hi(b.t,q)}</h4>`:b.k==='p'?`<p>${hi(b.t,q)}</p>`:b.k==='li'?`<div class="li" style="margin-left:${(b.l-1)*1.5}em"><span class="mk">${esc(b.m)}</span><span>${hi(b.t,q)}</span></div>`:b.k==='table'?`<div class="scroll"><table class="tb">${b.rows.map((r,i)=>`<tr>${r.map(c=>i===0?`<th>${hi(c,q)}</th>`:`<td>${hi(c,q)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<div class="it"><span class="code">${esc(b.code)}</span><div class="ib">${b.t?`<p>${hi(b.t,q)}</p>`:''}${mdHtml(b.kids,q)}</div></div>`).join('')}
+async function docSections(scope){const ids=scope==='all'?SIDS():scope[0]==='c'?SIDS().filter(s=>s.startsWith(scope.slice(1)+'.')):[scope];
+ const out=[];for(const s of ids){const x=sec(s);out.push({s,t:(s==='0.0'?'':'C'+s+' ')+title(s),text:x.revised??D.secs[s].text,ver:verLbl(s),status:x.status||'Not started',ap:x.status==='Approved',apBy:x.apBy?who(x.apBy,x.apPb):'',apAt:x.apAt,owner:x.owner||D.secs[s].owner,auth:D.secs[s].auth,vers:await getVers(s)})}return out}
+function scopeName(scope){return scope==='all'?'Whole manual':scope[0]==='c'?'Criterion '+scope.slice(1)+' '+D.crit.find(c=>'c'+c.n===scope).t:(scope==='0.0'?'Front matter':'C'+scope+' '+title(scope))}
+function hist(x){return [['1.0','New (Realignment to GD4)','07 July 2024'],...x.vers.map(r=>['1.'+r.n,(r.reason?r.reason+': ':'')+(r.summary||''),fmtD(r.at)]),...(x.ap?[['2.0','Realignment to EduTrust GD4 (October 2026), approved by '+x.apBy,fmtD(x.apAt)]]:[])]}
+async function makeDoc(fmt,scope,btn){const m=$('#dmsg');const say=t=>{if(m)m.textContent=t};if(btn)btn.disabled=true;say('Building…');
+ try{const secs=await docSections(scope);const draft=secs.some(x=>!x.ap);const name=`PNP_Manual_${scope==='all'?'Full':scope[0]==='c'?'Criterion'+scope.slice(1):'C'+scope.replace(/\./g,'-')}_${stamp()}${draft?'_DRAFT':''}.${fmt}`;
+  if(fmt==='docx'){await loadLib('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',()=>window.docx);await save(name,await buildDocx(secs,scope,draft),'')}
+  else{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);await save(name,buildPdf(secs,scope,draft),'')}
+  say('');await addLog({sid:secs.length===1?secs[0].s:'0.0',action:'Document generated',summary:`${fmt==='docx'?'Word':'PDF'}: ${scopeName(scope)}${draft?' (draft)':''}`,pb:L.get('pb','')})}
+ catch(e){say('');toast(e&&e.message?e.message:'Could not build the document.')}finally{if(btn)btn.disabled=false}}
+async function buildDocx(secs,scope,draft){const X=window.docx;const F='Arial';
+ const P=(text,o={})=>new X.Paragraph({spacing:{after:o.after??60},indent:o.ind?{left:o.ind}:undefined,alignment:o.align,children:[new X.TextRun({text,font:F,size:o.size||21,bold:o.bold,color:o.color})]});
+ const cell=(t,o={})=>new X.TableCell({width:o.w?{size:o.w,type:X.WidthType.PERCENTAGE}:undefined,shading:o.head?{type:X.ShadingType.CLEAR,color:'auto',fill:'FFC70E'}:undefined,children:[P(String(t??''),{bold:o.head,size:19,after:0})]});
+ const tbl=(head,rows,w)=>new X.Table({width:{size:100,type:X.WidthType.PERCENTAGE},rows:[new X.TableRow({tableHeader:true,children:head.map((h,i)=>cell(h,{head:1,w:w[i]}))}),...rows.map(r=>new X.TableRow({children:r.map((c,i)=>cell(c,{w:w[i]}))}))]});
+ const cover=[P('',{after:2400}),P('At-Sunrice GlobalChef Academy',{size:28,bold:true,color:'4E6100'}),P('Policy and Process Manual',{size:52,bold:true,after:200}),P(scopeName(scope),{size:26,after:200}),P('Realigned to the EduTrust Guidance Document Version 4 (October 2026)',{size:22}),P('Generated '+fmtT(Date.now()),{size:20,color:'62665A'}),...(draft?[P('DRAFT FOR REVIEW: one or more sections are not yet approved.',{size:22,bold:true,color:'D02A1D',after:0})]:[]),new X.Paragraph({children:[new X.PageBreak()]}),
+  P('Document control',{size:30,bold:true,after:160}),tbl(['Section','Title','Version','Status','Process owner','Approved by','Approval date'],secs.map(x=>[x.s==='0.0'?'Front':x.s,title(x.s),x.ver,x.status,x.owner,x.apBy,x.apAt?fmtD(x.apAt):'']),[8,28,8,13,17,14,12])];
+ const R=(t,o={})=>new X.TextRun({text:t,font:F,size:o.size||21,bold:o.bold,color:o.color});
+ const dtab=rows=>new X.Table({width:{size:100,type:X.WidthType.PERCENTAGE},rows:rows.map((r,i)=>new X.TableRow({tableHeader:i===0,children:r.map(c=>cell(c,{head:i===0}))}))});
+ const dx=(bl,base)=>{const o=[];for(const b of bl){
+  if(b.k==='h2')o.push(new X.Paragraph({spacing:{before:240,after:100},border:{bottom:{style:X.BorderStyle.SINGLE,size:6,color:'C9D18F',space:2}},children:[R(b.t,{bold:true,size:25,color:'4E6100'})]}));
+  else if(b.k==='h3')o.push(new X.Paragraph({spacing:{before:100,after:40},indent:base?{left:base}:undefined,children:[R(b.t,{bold:true})]}));
+  else if(b.k==='p')o.push(new X.Paragraph({spacing:{after:80},indent:base?{left:base}:undefined,children:[R(b.t)]}));
+  else if(b.k==='li'){const ind=base+b.l*400;o.push(new X.Paragraph({spacing:{after:40},indent:{left:ind,hanging:340},tabStops:[{type:X.TabStopType.LEFT,position:ind}],children:[R(b.m+'\t'),R(b.t)]}))}
+  else if(b.k==='table'){o.push(dtab(b.rows),new X.Paragraph({spacing:{after:80},children:[]}))}
+  else if(b.k==='item'){const ind=base+680;o.push(new X.Paragraph({spacing:{before:140,after:60},indent:{left:ind,hanging:680},tabStops:[{type:X.TabStopType.LEFT,position:ind}],children:[R(b.code+'\t',{bold:true,color:'4E6100'}),R(b.t)]}));o.push(...dx(b.kids,ind))}}return o};
+ const body=[];secs.forEach((x,k)=>{body.push(new X.Paragraph({pageBreakBefore:true,heading:X.HeadingLevel.HEADING_1,spacing:{after:80},border:{bottom:{style:X.BorderStyle.SINGLE,size:12,color:'FFC70E',space:4}},children:[new X.TextRun({text:x.t,font:F,size:30,bold:true,color:'4E6100'})]}));
+  body.push(P(`Version ${x.ver} · ${x.status}${x.ap?'':' (draft)'} · Process owner: ${x.owner} · Approval authority: ${x.auth}`,{size:18,color:x.ap?'62665A':'D02A1D',after:200}));
+  body.push(...dx(parse(x.text),0));
+  body.push(P('Change history',{bold:true,size:23,color:'4E6100',after:80}),tbl(['Version','Description of change','Effective date'],hist(x),[12,63,25]))});
+ const doc=new X.Document({creator:'At-Sunrice GlobalChef Academy',title:'Policy and Process Manual',styles:{default:{document:{run:{font:F,size:21}}}},sections:[{properties:{page:{margin:{top:1134,bottom:1134,left:1134,right:1134}}},
+  headers:{default:new X.Header({children:[P('At-Sunrice GlobalChef Academy · Policy and Process Manual'+(draft?' · DRAFT':''),{size:16,color:'62665A',align:X.AlignmentType.RIGHT})]})},
+  footers:{default:new X.Footer({children:[new X.Paragraph({alignment:X.AlignmentType.CENTER,children:[new X.TextRun({font:F,size:16,color:'62665A',children:['Page ',X.PageNumber.CURRENT,' of ',X.PageNumber.TOTAL_PAGES]})]})]})},
+  children:[...cover,...body]}]});
+ return await X.Packer.toBlob(doc)}
+function pdfSafe(s){return String(s).replace(/[‐-―]/g,'-').replace(/[^\x00-\xFF‘’“”•…€]/g,'?')}
+function buildPdf(secs,scope,draft){const J=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=18,CW=W-2*M;let y=M;
+ const olive=[78,97,0],grey=[98,102,90],red=[208,42,29];
+ const nl=h=>{if(y+h>H-M-6){J.addPage();y=M+4}};
+ const txt=(s,o={})=>{J.setFont('helvetica',o.bold?'bold':'normal');J.setFontSize(o.size||9.5);J.setTextColor(...(o.color||[29,31,22]));const ind=o.ind||0;const ls=J.splitTextToSize(pdfSafe(s),CW-ind);const lh=(o.size||9.5)*0.42;for(const l of ls){nl(lh);J.text(l,M+ind,y);y+=lh}y+=o.after??0.6};
+ const table=(head,rows,w)=>{const cols=w.map(p=>CW*p/100);const draw=(r,hd)=>{J.setFont('helvetica',hd?'bold':'normal');J.setFontSize(8);const cells=r.map((c,i)=>J.splitTextToSize(pdfSafe(c??''),cols[i]-2));const h=Math.max(...cells.map(c=>c.length))*3.4+2.4;nl(h);let x=M;if(hd){J.setFillColor(255,199,14);J.rect(M,y-3.2,CW,h,'F')}J.setTextColor(29,31,22);cells.forEach((c,i)=>{J.text(c,x+1,y);x+=cols[i]});J.setDrawColor(220,220,210);J.line(M,y-3.2+h,M+CW,y-3.2+h);y+=h};draw(head,1);rows.forEach(r=>draw(r,0));y+=2};
+ const hang=(mk,t,ind,gap,o={})=>{J.setFont('helvetica',o.bold?'bold':'normal');J.setFontSize(9.5);const ls=J.splitTextToSize(pdfSafe(t||''),CW-ind-gap);const lh=4;nl(lh);J.setTextColor(...(o.mc||[29,31,22]));J.setFont('helvetica',o.mb?'bold':'normal');J.text(pdfSafe(mk),M+ind,y);J.setFont('helvetica','normal');J.setTextColor(29,31,22);ls.forEach((l,i)=>{if(i)nl(lh);J.text(l,M+ind+gap,y);y+=lh});if(!ls.length)y+=lh;y+=o.after??0.8};
+ const px=(bl,base)=>{for(const b of bl){
+  if(b.k==='h2'){y+=3;txt(b.t,{bold:true,size:11.5,color:olive,after:0.5});J.setDrawColor(201,209,143);J.line(M,y-1,M+CW,y-1);y+=2}
+  else if(b.k==='h3'){y+=1;txt(b.t,{bold:true,ind:base,after:0.8})}
+  else if(b.k==='p')txt(b.t,{ind:base,after:1.4});
+  else if(b.k==='li')hang(b.m,b.t,base+(b.l-1)*5+2,6);
+  else if(b.k==='table'){const n=Math.max(...b.rows.map(r=>r.length));table(b.rows[0].concat(Array(n-b.rows[0].length).fill('')),b.rows.slice(1),Array(n).fill(100/n))}
+  else if(b.k==='item'){y+=1.5;hang(b.code,b.t,base,12,{mb:true,mc:olive,after:0.8});px(b.kids,base+12)}}};
+ y=80;txt('At-Sunrice GlobalChef Academy',{size:14,bold:true,color:olive,after:3});txt('Policy and Process Manual',{size:26,bold:true,after:5});txt(scopeName(scope),{size:13,after:4});txt('Realigned to the EduTrust Guidance Document Version 4 (October 2026)',{size:11,after:2});txt('Generated '+fmtT(Date.now()),{size:10,color:grey,after:4});if(draft)txt('DRAFT FOR REVIEW: one or more sections are not yet approved.',{size:11,bold:true,color:red});
+ J.addPage();y=M+4;txt('Document control',{size:15,bold:true,after:3});table(['Section','Title','Version','Status','Process owner','Approved by','Approval date'],secs.map(x=>[x.s==='0.0'?'Front':x.s,title(x.s),x.ver,x.status,x.owner,x.apBy,x.apAt?fmtD(x.apAt):'']),[9,27,8,14,16,14,12]);
+ for(const x of secs){J.addPage();y=M+4;txt(x.t,{size:15,bold:true,color:olive,after:1});J.setDrawColor(255,199,14);J.setLineWidth(0.8);J.line(M,y,M+CW,y);J.setLineWidth(0.2);y+=4;
+  txt(`Version ${x.ver} · ${x.status}${x.ap?'':' (draft)'} · Process owner: ${x.owner} · Approval authority: ${x.auth}`,{size:8.5,color:x.ap?grey:red,after:3});
+  px(parse(x.text),0);
+  y+=3;txt('Change history',{bold:true,size:11,color:olive,after:1.5});table(['Version','Description of change','Effective date'],hist(x),[12,63,25])}
+ const n=J.getNumberOfPages();for(let i=1;i<=n;i++){J.setPage(i);J.setFont('helvetica','normal');J.setFontSize(7.5);J.setTextColor(...grey);J.text(pdfSafe('At-Sunrice GlobalChef Academy · Policy and Process Manual'+(draft?' · DRAFT':'')),W-M,10,{align:'right'});J.text(`Page ${i} of ${n}`,W/2,H-8,{align:'center'})}
+ return J.output('blob')}
+
+/* ---------- gap register (all manuals) ---------- */
+const GST=['Open','In progress','Drafted','Done','Verified','Not required'];
+const GPRI=['High','Medium','Low'];
+const GAS=['Met','Partially met','Not met','Not assessed'];
+const MANS=['PNP Manual','Student Handbook','Student Services Manual','Finance Manual','Teaching and Learning Handbook','Department Operations Manual','Other'];
+const gapList=()=>Object.entries(ST.gaps).map(([id,g])=>({id,...g}));
+function filtGaps(){const f=L.get('gf',{m:'',c:'',s:'',p:'',q:''});return gapList().filter(g=>(!f.m||g.manual===f.m)&&(!f.c||String(g.gd4||'').startsWith(f.c+'.'))&&(!f.s||g.status===f.s)&&(!f.p||g.pri===f.p)&&(!f.q||[g.manual,g.sec,g.gd4,g.gap,g.action,g.owner,g.remarks].join(' ').toLowerCase().includes(f.q.toLowerCase()))).sort((a,b)=>GPRI.indexOf(a.pri)-GPRI.indexOf(b.pri)||String(a.gd4||'').localeCompare(String(b.gd4||''),undefined,{numeric:true}))}
+const gpill=s=>`<span class="pill ${{'Open':'p-rt','In progress':'p-ir','Drafted':'p-dr','Done':'p-pa','Verified':'p-ap','Not required':'p-ns'}[s]||'p-ns'}">${esc(s||'Open')}</span>`;
+function vGaps(){const f=L.get('gf',{m:'',c:'',s:'',p:'',q:''}),all=gapList(),rows=filtGaps();
+ const open=all.filter(g=>!['Done','Verified','Not required'].includes(g.status)),hi=open.filter(g=>g.pri==='High').length,od=open.filter(g=>g.due&&new Date(g.due+'T23:59')<now()).length;
+ return `${live?'':banner()}<p class="mut" style="margin-top:0">One register for gaps found in every manual against EduTrust GD4. Keep wording changes in the source documents; record here what needs fixing, who owns it and when. Entries are working drafts, not approved positions.</p>
+ <div class="grid k4"><div class="card kpi"><b>${all.length}</b><span>gaps logged</span></div><div class="card kpi"><b style="color:var(--not)">${open.length}</b><span>still open</span></div><div class="card kpi"><b style="color:var(--not)">${hi}</b><span>open and high priority</span></div><div class="card kpi"><b>${od}</b><span>past their deadline</span></div></div>
+ <div class="tools" style="margin-top:14px"><select id="gfm" aria-label="Manual"><option value="">All manuals</option>${MANS.map(m=>`<option ${f.m===m?'selected':''}>${m}</option>`).join('')}</select>
+ <select id="gfc" aria-label="Criterion"><option value="">All criteria</option><option value="0" ${f.c==='0'?'selected':''}>Front matter</option>${D.crit.map(c=>`<option value="${c.n}" ${f.c==String(c.n)?'selected':''}>C${c.n} ${esc(c.t)}</option>`).join('')}</select>
+ <select id="gfs" aria-label="Status"><option value="">All statuses</option>${GST.map(s=>`<option ${f.s===s?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="gfp" aria-label="Priority"><option value="">All priorities</option>${GPRI.map(s=>`<option ${f.p===s?'selected':''}>${s}</option>`).join('')}</select>
+ <input type="search" id="gfq" placeholder="Search gaps" value="${esc(f.q)}" aria-label="Search gaps">
+ <button class="btn pri" data-gnew="1" ${canW?'':'disabled'}>Add gap</button><button class="btn" data-gx="1">Export to Excel</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Priority</th><th>Manual and section</th><th>GD4</th><th>Assessment</th><th>Gap</th><th>Proposed action</th><th>Owner</th><th>Deadline</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
+ ${rows.map(g=>`<tr class="go" data-gap="${esc(g.id)}"><td><b style="color:${g.pri==='High'?'var(--not)':g.pri==='Medium'?'var(--part)':'var(--mut)'}">${esc(g.pri||'')}</b>${g.crit?'<div class="crit">Band 3 min</div>':''}</td><td>${esc(g.manual)}<div class="mut">${esc(g.sec||'')}</div></td><td>${esc(g.gd4||'')}</td><td>${esc(g.assess||'')}</td><td style="min-width:220px">${esc(g.gap)}</td><td style="min-width:200px">${esc(g.action||'')}</td><td>${esc(g.owner||'')}</td><td style="white-space:nowrap">${g.due?fmtD(g.due):'<span class="mut">Not set</span>'}</td><td>${gpill(g.status)}</td><td class="mut">${esc(g.remarks||'')}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">No gaps match these filters.</td></tr>'}
+ </tbody></table></div>`}
+function gapForm(id){const g=id?ST.gaps[id]||{}:{manual:'PNP Manual',status:'Open',pri:'Medium',assess:'Partially met'};const sel=(k,opts)=>`<select id="g_${k}">${opts.map(o=>`<option ${g[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;const inp=(k,ph,t='text')=>`<input type="${t}" id="g_${k}" value="${esc(g[k]||'')}" placeholder="${ph}" style="width:100%">`;const ta=(k,ph)=>`<textarea id="g_${k}" rows="3" placeholder="${ph}">${esc(g[k]||'')}</textarea>`;const lab=(t,h)=>`<label style="display:block;margin-top:8px"><span class="mut">${t}</span>${h}</label>`;
+ $('#mbox').innerHTML=`<h3>${id?'Edit gap':'Add gap'}</h3>${lab('Manual',sel('manual',MANS))}${lab('Section (number or title)',inp('sec','e.g. 4.6.1 or Student Handbook 3.2'))}${lab('GD4 item',inp('gd4','e.g. 4.6.1#3'))}${lab('Assessment',sel('assess',GAS))}${lab('Priority',sel('pri',GPRI))}${lab('Gap',ta('gap','What is missing or wrong'))}${lab('Proposed action',ta('action','What to change, and where'))}${lab('Owner',inp('owner','Role, e.g. Student Services HOD'))}${lab('Deadline',inp('due','','date'))}${lab('Status',sel('status',GST))}${lab('Remarks',ta('remarks','Evidence, decisions, links to the source document'))}
+ <div class="tools" style="margin-top:12px"><button class="btn pri" id="gsave" data-id="${esc(id||'')}" ${canW?'':'disabled'}>Save</button><button class="btn" id="gcancel">Cancel</button></div>`;$('#modal').hidden=false}
+async function saveGap(id){const v=k=>($('#g_'+k)||{}).value?.trim()||'';const o={...(id?ST.gaps[id]:{}),manual:v('manual'),sec:v('sec'),gd4:v('gd4'),assess:v('assess'),pri:v('pri'),gap:v('gap'),action:v('action'),owner:v('owner'),due:v('due'),status:v('status'),remarks:v('remarks'),upd:Date.now(),by:me};if(!o.gap)return toast('Describe the gap before saving.');
+ const nid=id||('g-'+Date.now()+'-'+Math.random().toString(36).slice(2,6));const prev=id?ST.gaps[id]:null;
+ try{ST.gaps[nid]=o;if(db)await db.doc('gaps/'+nid).set(o);else L.set('gaps',ST.gaps);
+ await addLog({sid:o.sec||'0.0',action:id?'Gap updated':'Gap added',summary:`${o.manual} ${o.gd4||''}: ${prev&&prev.status!==o.status?prev.status+' to '+o.status+'. ':''}${o.gap.slice(0,120)}`,pb:L.get('pb','')});$('#modal').hidden=true;toast('Gap saved');render()}catch(e){toast(e&&e.code==='invalid_argument'?'You have view-only access, so changes cannot be saved.':'Could not save: '+(e&&e.message||'please try again'))}}
+function expGaps(){return xlsx(`Gap_Register_${stamp()}.xlsx`,[['Gap register',[['Manual','Section','GD4 item','Assessment','Priority','Gap','Proposed action','Owner','Deadline','Status','Remarks','Last updated'],...filtGaps().map(g=>[g.manual,g.sec,g.gd4,g.assess,g.pri,g.gap,g.action,g.owner,g.due?fmtD(g.due):'',g.status,g.remarks,g.upd?fmtD(g.upd):''])]]])}
+document.addEventListener('click',e=>{const t=e.target;const r=t.closest('[data-gap]');if(r){gapForm(r.dataset.gap);return}if(t.closest('[data-gnew]')){gapForm(null);return}if(t.closest('[data-gx]')){expGaps();return}if(t.id==='gsave'){saveGap(t.dataset.id||null);return}if(t.id==='gcancel'){$('#modal').hidden=true}});
+const GFK={gfm:'m',gfc:'c',gfs:'s',gfp:'p',gfq:'q'};
+document.addEventListener('input',e=>{const k=GFK[e.target.id];if(k){const f=L.get('gf',{});f[k]=e.target.value;L.set('gf',f);render()}});
+
+/* ---------- render and routing ---------- */
+/* ---------- published manual (read only) ---------- */
+async function publish(s,x){const vs=await getVers(s);const prev=ST.pub[s];const hist=[...(prev&&prev.hist||[['1.0','New (Realignment to GD4)',D.secs[s].at||'07 July 2024']]),...vs.filter(r=>!prev||r.at>(prev.at||0)).map(r=>['1.'+r.n,(r.reason?r.reason+': ':'')+(r.summary||''),fmtD(r.at)]),[x.pubv+'.0','Approved for publication by '+who(me,x.apPb),fmtD(x.apAt)]];
+ const p={sid:s,major:x.pubv,text:x.revised??D.secs[s].text,at:x.apAt,apName:who(me,x.apPb),owner:x.owner||D.secs[s].owner,auth:D.secs[s].auth,hist};ST.pub[s]=p;if(db)await db.doc('pub/'+s).set(p);else L.set('pub',ST.pub)}
+function pubOf(s){const p=ST.pub[s];return p?{text:p.text,ver:p.major+'.0',eff:fmtD(p.at),ap:p.apName,owner:p.owner,auth:p.auth,hist:p.hist,pub:true}:{text:D.secs[s].text,ver:'1.0',eff:'07 July 2024',ap:'',owner:D.secs[s].owner,auth:D.secs[s].auth,hist:[['1.0','New (Realignment to GD4)','07 July 2024']],pub:false}}
+function reflow(t){let lines=t.split('\n');if(/^\s*PPM Name/.test(lines[0]||''))lines=lines.slice(1);const ch=lines.findIndex(l=>l.trim()==='CHANGE HISTORY');if(ch>=0)lines=lines.slice(0,ch);
+ const out=[];for(const raw of lines){const s=raw.trim().replace(/ {3,}/g,'   ');const ind=(raw.match(/^ */)||[''])[0].length;if(!s){out.push(null);continue}const last=out[out.length-1];
+  if(last&&!last.h&&/^[a-z(,;]/.test(s)&&!/[.:;]$/.test(last.t))last.t+=' '+s;else out.push({t:s,ind,h:HEADS.test(s)})}return out}
+function hi(t,q){const e=esc(t);if(!q)return e;const qq=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e.replace(new RegExp(qq,'gi'),m=>`<mark>${m}</mark>`)}
+function vReader(s){const ids=SIDS();s=s&&D.secs[s]?s:ids[0];const q=L.get('rq','');const ql=q.toLowerCase();const p=pubOf(s),i=ids.indexOf(s);
+ const match=id=>!ql||(id+' '+title(id)).toLowerCase().includes(ql)||pubOf(id).text.toLowerCase().includes(ql);
+ const groups=[['Front matter',ids.filter(x=>x==='0.0')],...D.crit.map(c=>['Criterion '+c.n+': '+c.t,ids.filter(x=>x.startsWith(c.n+'.'))])];
+ const toc=groups.map(([g,xs])=>{const m=xs.filter(match);return m.length?`<h4>${esc(g)}</h4>`+m.map(x=>`<a href="#m-${x.replace(/\./g,'-')}" class="${x===s?'on':''}">${x==='0.0'?'':'C'+esc(x)+' '}${esc(title(x))}<small>Version ${pubOf(x).ver}</small></a>`).join(''):''}).join('')||'<p class="mut">No sections contain that text.</p>';
+ const body=mdHtml(parse(p.text),q);
+ const nav=(k,l)=>k?`<a class="btn" href="#m-${k.replace(/\./g,'-')}">${l}</a>`:'<span></span>';
+ return `<div class="rd"><aside class="toc" aria-label="Contents"><input type="search" id="rq" placeholder="Search the manual" value="${esc(q)}" aria-label="Search the manual">${toc}</aside>
+ <article class="doc">${canW&&!RO?'<p style="margin:0 0 10px"><a href="#dashboard">← Back to the tracker</a> <span class="mut">(only editors see this link)</span></p>':''}<p class="mut" style="margin:0 0 4px">At-Sunrice GlobalChef Academy · Policy and Process Manual</p><h2>${s==='0.0'?'':'C'+esc(s)+' '}${esc(title(s))}</h2>
+ <div class="badge"><span>Version <b>${p.ver}</b></span><span>· Effective <b>${p.eff}</b></span><span>· Process owner <b>${esc(p.owner)}</b></span><span>· Approval authority <b>${esc(p.auth)}</b></span>${p.ap?`<span>· Approved by <b>${esc(p.ap)}</b></span>`:''}</div>
+ ${p.pub?'':'<div class="note">This is the July 2024 version. A revision to EduTrust GD4 (October 2026) is in progress and will appear here once approved.</div>'}
+ ${body}<h3>Change history</h3><div class="scroll"><table><thead><tr><th>Version</th><th>Description of change</th><th>Effective date</th></tr></thead><tbody>${p.hist.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td style="white-space:nowrap">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="pager">${nav(ids[i-1],'← Previous')}${nav(ids[i+1],'Next →')}</div></article></div>`}
+
+function route(){const r=(location.hash||(RO?'#manual':'#dashboard')).slice(1);return RO&&r!=='manual'&&!r.startsWith('m-')?'manual':r}
+const MH=[null,null];function chrome(rd){document.body.classList.toggle('reader',rd);const h1=$('.mast h1'),p=$('.mast p');if(!MH[0])MH[0]=h1.textContent,MH[1]=p.textContent;if(rd){h1.textContent='Policy and Process Manual';p.textContent='At-Sunrice GlobalChef Academy · Reference copy. Approved revisions appear here automatically.'}else{h1.textContent=MH[0];p.textContent=MH[1]}}
+function render(){if(!D)return;if(!ready){$('#view').innerHTML='<p class="mut">Loading…</p>';return}const r=route();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('s-')&&a.getAttribute('href')==='#sections')));
+ const v=$('#view');const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
+ chrome(r==='manual'||r.startsWith('m-'));if(r==='manual'||r.startsWith('m-')){E=null;const s=r.startsWith('m-')?r.slice(2).replace(/-/g,'.'):null;if(aid==='rq'){const el=$('#view');el.innerHTML=vReader(s||L.get('rs',null));const i=$('#rq');i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}return}if(s)L.set('rs',s);v.innerHTML=vReader(s||L.get('rs',null));return}
+ if(r.startsWith('s-')){const s=r.slice(2).replace(/-/g,'.');if(!D.secs[s]){v.innerHTML='<p>Section not found. <a href="#sections">Back to sections</a></p>';return}
+  if(E&&E.s===s&&aid==='rt'){return}
+  v.innerHTML=vEdit(s);if(E.tab==='hist')loadHist()}
+ else{E=null;v.innerHTML=r==='sections'?vSections():r==='gaps'?vGaps():r==='log'?vLog():r==='coverage'?vCov():r==='exports'?vExports():r==='ia'?vIA():vDash()}
+ if(aid){const el=document.getElementById(aid);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}}
+window.addEventListener('hashchange',()=>{if(E&&dirty())keepDraft();window.scrollTo(0,0);render()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const t=e.target.closest('[data-tab]');if(t&&E){E.tab=t.dataset.tab;$('#pane').innerHTML=pane();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b===t));if(E.tab==='hist')loadHist();return}
+ const a=e.target.closest('[data-act]');if(a&&E){act(a.dataset.act);return}
+ const x=e.target.closest('[data-x]');if(x){exp(x.dataset.x);return}
+ const dd=e.target.closest('[data-doc]');if(dd){const sc=dd.dataset.one&&E?E.s:($('#dscope')||{}).value||'all';if(dd.dataset.one&&dirty())toast('Unsaved draft changes are not included. Save first to include them.');makeDoc(dd.dataset.doc,sc,dd)}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='rt'&&E){E.text=t.value;clearTimeout(keepDraft.h);keepDraft.h=setTimeout(keepDraft,400);return}
+ if(t.dataset.ev&&E){E.checks[t.dataset.ev]={...(E.checks[t.dataset.ev]||{}),ev:t.value};keepDraft();return}
+ if(t.id==='rq'){L.set('rq',t.value);render();return}
+ if(['fq'].includes(t.id)){const f=L.get('sf',{c:'',s:'',q:''});f.q=t.value;L.set('sf',f);render()}
+ if(['lp'].includes(t.id)){const f=L.get('lf',{});f.p=t.value;L.set('lf',f);render()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.ck&&E){E.checks[t.dataset.ck]={...(E.checks[t.dataset.ck]||{}),s:t.value};keepDraft();return}
+ if(t.id==='fc'||t.id==='fs'){const f=L.get('sf',{c:'',s:'',q:''});f[t.id==='fc'?'c':'s']=t.value;L.set('sf',f);render()}
+ if(['ls','la','lfrom','lto'].includes(t.id)){const f=L.get('lf',{});f[{ls:'s',la:'a',lfrom:'from',lto:'to'}[t.id]]=t.value;L.set('lf',f);render()}
+ if(t.id==='imp'&&t.files[0])imp(t.files[0])});
+window.addEventListener('beforeunload',()=>{if(E&&dirty())keepDraft()});
+
+/* ---------- boot ---------- */
+const setSync=(cls,txt)=>{$('#sync').innerHTML=`<span class="dot ${cls}"></span>${esc(txt)}`};
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;render();boot()}).catch(()=>{$('#view').innerHTML='<p>Could not load the reference data. Reload the page.</p>'});
+async function boot(){
+ if(!window.claude||!claude.use){setSync('off','This browser only');me='local';ready=true;render();return}
+ const safety=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
+ const [u,d,sm,dw]=await Promise.all([claude.use('user'),claude.use('db'),claude.use('sample'),claude.use('downloads')]);
+ user=u;sample=sm;dl=dw;
+ try{me=u?await u.id():null}catch(e){}me=me||'local';
+ try{const c=u&&u.can?await u.can('data.write'):null;if(c===false)canW=false}catch(e){}
+ RO=!canW;if(RO){document.body.classList.add('ro');$('#nav').hidden=true;$('.mast h1').textContent='Policy and Process Manual';$('.mast p').textContent='At-Sunrice GlobalChef Academy · Read only reference copy. Approved revisions appear here automatically.'}ready=true;clearTimeout(safety);
+ if(u){try{const p=await u.me();if(p&&p.name){names[me]=p.name;$('#me').textContent=p.name}}catch(e){}}
+ if(!d){setSync('off','This browser only');render();return}
+ db=d;let first=true;const tm=setTimeout(()=>{if(first)setSync('off','Shared store not reachable yet')},10000);
+ if(!RO)db.collection('secs').onSnapshot(q=>{const o={};q.docs.forEach(x=>o[x.id]=x.data());ST.secs=o;if(!q.metadata.fromCache&&first){first=false;clearTimeout(tm);live=true;setSync('on',canW?'Shared and saved':'Shared, view only')}render();resolveNames()},e=>{clearTimeout(tm);setSync('off','Shared store unavailable')});
+ db.collection('pub').onSnapshot(q=>{if(RO&&!q.metadata.fromCache){live=true;clearTimeout(tm);setSync('on','Up to date')}const o={};q.docs.forEach(x=>o[x.id]=x.data());ST.pub=o;render()},()=>{});
+ if(!RO)db.collection('gaps').onSnapshot(q=>{const o={};q.docs.forEach(x=>o[x.id]=x.data());ST.gaps=o;render()},()=>{});
+ if(!RO)db.collection('log').orderBy('at','desc').limit(1000).onSnapshot(q=>{ST.log=q.docs.map(x=>({id:x.id,...x.data()}));render();resolveNames()},()=>{});
+ render()}
+}
+</script>
+</body>
+</html>
